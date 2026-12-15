@@ -30,6 +30,20 @@ def main():
                         help="Path to dataset folder.")
     params = vars(parser.parse_args())
 
+
+    parser.add_argument("-dp", "--dataset_path", required=False, type=str,
+                        default=default_path,
+                        help="Path to dataset folder.")
+    parser.add_argument("-bs", "--batch_size", required=False, type=int,
+                        default=64)
+    parser.add_argument("-lr", "--learning_rate", required=False, type=float,
+                        default=0.001)
+    parser.add_argument("-me", "--max_epochs", required=False, type=int,
+                        default=20)
+
+
+    params = vars(parser.parse_args())
+
     # -----------------------------------------
     # Dataset creation
     # -----------------------------------------
