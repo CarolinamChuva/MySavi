@@ -5,59 +5,43 @@
 import argparse
 import os
 import signal
-
 from colorama import Fore
 from matplotlib import pyplot as plt
 import torch
 import torch.nn.functional as F
 
 from dataset import Dataset, class_names, tensorToImage
-from model import ModelFullyConected
+from model import ModelFullyConnected
 
 
 def main():
 
-    # -----------------------------------------
+    # ----------------------------------
     # Initial configuration
-    # -----------------------------------------
+    # ----------------------------------
     parser = argparse.ArgumentParser()
 
     # Miscellaneous arguments
-    default_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                '..', 'datasets', 'animals')
     parser.add_argument("-dp", "--dataset_path", required=False, type=str,
-                        default=default_path,
+                        default=os.path.expanduser("~/datasets/animals"),
                         help="Path to dataset folder.")
     params = vars(parser.parse_args())
 
 
-    parser.add_argument("-dp", "--dataset_path", required=False, type=str,
-                        default=default_path,
-                        help="Path to dataset folder.")
-    parser.add_argument("-bs", "--batch_size", required=False, type=int,
-                        default=64)
-    parser.add_argument("-lr", "--learning_rate", required=False, type=float,
-                        default=0.001)
-    parser.add_argument("-me", "--max_epochs", required=False, type=int,
-                        default=20)
-
-
-    params = vars(parser.parse_args())
-
-    # -----------------------------------------
+    # ----------------------------------
     # Dataset creation
-    # -----------------------------------------
+    # ----------------------------------
     train_dataset = Dataset(params['dataset_path'], 'train')
     validation_dataset = Dataset(params['dataset_path'], 'validation')
 
-    # -----------------------------------------
+    # ----------------------------------
     # Model creation
-    # -----------------------------------------
-    model = ModelFullyConected()
+    # ----------------------------------
+    model = ModelFullyConnected()
 
-    # -----------------------------------------
+    # ----------------------------------
     # test run an image through the network
-    # -----------------------------------------
+    # ----------------------------------
     image_tensor, label_tensor = train_dataset.__getitem__(87)
 
     # to make sure we have size 1x3x64x64 we do and unsqueeze
@@ -67,16 +51,17 @@ def main():
     print('\nlogits = ' + str(logits))
 
     # now we convert the logits into probabilities using the softmax
-    probabilities = F.softmax(logits, dim=1)
+    probabilities = F.softmax(logits)
     print('\nprobabilities = ' + str(probabilities))
     print('\nSum of probabilities = ' + str(probabilities.sum().item()))
 
-    # From the probabilities to the predicted category
+    # From the probabilites to the predicted category
     predicted_index = probabilities.argmax(dim=1).item()
     print('\npredicted_index = ' + str(predicted_index))
 
     predicted_label = class_names[predicted_index]
     print('\npredicted_label = ' + str(predicted_label))
+
 
 
 # Call the main function if this code is called as a script
